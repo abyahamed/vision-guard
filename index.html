@@ -1390,9 +1390,57 @@
     .finder-shapes{gap:12px 16px}
   }
 
+  /* ---------- Festive layer: Christmas greeting + falling snow ----------
+     Restored 25 Dec 2026. This lives in the source file itself so a
+     rebuild/push can never strip it again (that is how it was lost:
+     it existed only in the GitHub copy). Scheduled: greeting becomes
+     "Happy New Year 2027" only on 27 Dec 2026; whole layer removed
+     5 Jan 2027. To remove: delete this CSS block, the .festive-banner
+     and .snowfall markup after <body>, and the snowfall script. */
+  .festive-banner{
+    margin:0;
+    background:var(--dark);color:#e3c37e;
+    border-bottom:1px solid rgba(205,165,87,.45);
+    text-align:center;
+    padding:10px clamp(14px,4vw,44px);
+    font-family:"Cormorant Garamond",Georgia,serif;
+    font-size:clamp(1.05rem,2.6vw,1.35rem);
+    font-style:italic;font-weight:500;letter-spacing:.06em;line-height:1.3;
+  }
+  .festive-banner .festive-flake{
+    color:#9fd0ea;font-style:normal;font-size:.85em;
+    margin:0 .55em;vertical-align:.08em;
+  }
+  .snowfall{
+    position:fixed;inset:0;z-index:70;
+    pointer-events:none;overflow:hidden;
+  }
+  .snowfall .flake{
+    position:absolute;top:-6vh;
+    color:#7fb8d9;line-height:1;user-select:none;
+    text-shadow:0 0 6px rgba(127,184,217,.55);
+    animation-name:snow-fall;animation-timing-function:linear;
+    animation-iteration-count:infinite;will-change:transform;
+  }
+  @keyframes snow-fall{
+    0%{transform:translate3d(0,-6vh,0) rotate(0deg)}
+    25%{transform:translate3d(var(--sway,18px),24vh,0) rotate(90deg)}
+    50%{transform:translate3d(calc(var(--sway,18px) * -1),52vh,0) rotate(180deg)}
+    75%{transform:translate3d(var(--sway,18px),80vh,0) rotate(270deg)}
+    100%{transform:translate3d(0,112vh,0) rotate(360deg)}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .snowfall{display:none}
+  }
+
 </style>
 </head>
 <body>
+
+<!-- Festive layer (restored 25 Dec 2026): greeting strip + snow overlay.
+     Snowflakes are created by the snowfall script before </body>. -->
+<div class="snowfall" id="snowfall" aria-hidden="true"></div>
+<p class="festive-banner"><span class="festive-flake" aria-hidden="true">❄</span>Merry Christmas &amp; Happy New Year 2027<span class="festive-flake" aria-hidden="true">❄</span></p>
 
 <header>
   <div class="wrap header-in">
@@ -3877,6 +3925,32 @@
     btn.setAttribute("aria-label", label);
     btn.setAttribute("title", label);
   });
+})();
+</script>
+<script>
+/* Festive snowfall: 48 sky-blue flakes drifting down over the page.
+   Purely decorative — the overlay never intercepts taps, and it is
+   hidden entirely under prefers-reduced-motion (see the CSS). */
+(function(){
+  "use strict";
+  var layer = document.getElementById("snowfall");
+  if (!layer) return;
+  var glyphs = ["❄", "❅", "❆"];
+  for (var i = 0; i < 48; i++) {
+    var flake = document.createElement("span");
+    flake.className = "flake";
+    flake.textContent = glyphs[i % glyphs.length];
+    var duration = 9 + Math.random() * 11; /* 9–20s per fall */
+    flake.style.left = (Math.random() * 100) + "vw";
+    flake.style.fontSize = (10 + Math.random() * 13) + "px";
+    flake.style.opacity = (0.35 + Math.random() * 0.55).toFixed(2);
+    flake.style.setProperty("--sway", (10 + Math.random() * 26) + "px");
+    flake.style.animationDuration = duration + "s";
+    /* Negative delay so flakes are already spread down the screen
+       the moment the page opens, instead of all starting at the top. */
+    flake.style.animationDelay = (-Math.random() * duration) + "s";
+    layer.appendChild(flake);
+  }
 })();
 </script>
 </body>
